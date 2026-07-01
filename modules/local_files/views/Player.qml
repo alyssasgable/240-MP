@@ -144,6 +144,20 @@ FocusScope {
 
     Component.onCompleted: {
         if (filePath === "") return
+        
+        // Auto-advance: if this is a single video file (not already a playlist),
+        // build a folder playlist and start at this file's position
+        var isVid = !localFilesBackend.isPlaylist(filePath) && !localFilesBackend.isImage(filePath)
+        if (isVid) {
+            var folderPath = filePath.substring(0, filePath.lastIndexOf("/"))
+            var result = localFilesBackend.buildFolderPlaylist(folderPath, filePath)
+            if (result !== "") {
+                var parts = result.split("::")
+                filePath = parts[0]           // swap to the playlist
+                savedPlaylistPos = parseInt(parts[1])  // start at this file
+            }
+        }
+        
         loopOn        = !!appCore.get_setting(moduleRoot.moduleId, "loop_playback")
         shuffleOn     = !!appCore.get_setting(moduleRoot.moduleId, "shuffle_playback")
         // Some fancy logic to honor the old boolean setting until it gets updated to the new format

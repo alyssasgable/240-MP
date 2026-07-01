@@ -220,3 +220,37 @@ QVariantList LocalFilesBackend::getItems(const QString &path) {
     }
     return result;
 }
+
+QString LocalFilesBackend::buildFolderPlaylist(const QString &folderPath, const QString &startFile) {
+    // Build a temp m3u of all video files in folderPath, sorted by name.
+    // Returns the path to the temp file, or empty string on failure.
+    static const QStringList kVideoExts = {
+        "mp4", "mkv", "avi", "mov", "m4v", "webm", "wmv", "flv", "f4v", "mpg", "mpeg", "vob"
+    };
+
+    QDir dir(folderPath);
+    QStringList files = dir.entryList(QDir::Files, QDir::Name);
+    QStringList videos;
+    for (const QString &f : files) {
+        if (kVideoExts.contains(QFileInfo(f).suffix().toLower()))
+            videos << dir.absoluteFilePath(f);
+    }
+    if (videos.isEmpty()) return QString();
+
+    // Write to a temp m3u
+    QString playlistPath = QDir::tempPath() + "/240mp_folder_playlist.m3u";
+    QFile out(playlistPath);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+        return QString();
+
+    QTextStream stream(&out);
+    for (const QString &v : videos)
+        stream << v << "\n";
+    out.close();
+
+    // Return the playlist path and the start index as a combined string "path::index"
+    int startIndex = videos.indexOf(startFile);
+    if (startIndex < 0) startIndex = 0;
+
+    return playlistPath + "::" + QString::number(startIndex);
+}

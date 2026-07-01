@@ -23,6 +23,7 @@ public:
     Q_INVOKABLE void        get_auto_subtitles_options();
     Q_INVOKABLE void        get_subtitle_languages();
     Q_INVOKABLE void        get_image_duration_options();
+    Q_INVOKABLE QString buildFolderPlaylist(const QString &folderPath, const QString &startFile);
 
 signals:
     void dynamicOptionsReady(const QString &key, const QVariant &options);
